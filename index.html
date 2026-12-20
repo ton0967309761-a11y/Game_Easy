@@ -538,8 +538,8 @@
     <!-- Firebase Realtime Database (Compat SDK) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="codes.js"></script>
-    <script src="vip-codes.js"></script>
+    <script src="codes.js?v=2"></script>
+    <script src="vip-codes.js?v=2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
@@ -1952,7 +1952,7 @@
                     return;
                 }
                 const deviceCodeKey = `${deviceId}:${rawCode}`;
-                if (usedCodes.includes(deviceCodeKey) || usedCodes.includes(rawCode)) {
+                if (!isVipCode && (usedCodes.includes(deviceCodeKey) || usedCodes.includes(rawCode))) {
                     sound.playClick();
                     showRedeemFeedback('⚠️ โค้ดนี้ถูกใช้งานบนเครื่องนี้ไปแล้ว (1 โค้ด / 1 ครั้ง / 1 เครื่อง)', true);
                     return;
