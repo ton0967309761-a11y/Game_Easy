@@ -483,6 +483,23 @@
                 </div>
             </div>
         </div>
+
+        <!-- ========================================================= -->
+        <!-- 9. FIRST-TIME PLAYER NAME MODAL                           -->
+        <!-- ========================================================= -->
+        <div id="welcomeNameModal" class="modal-screen bg-slate-950/75">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center">
+                <div class="text-4xl mb-2">👋</div>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mb-1">ยินดีต้อนรับ!</h2>
+                <p class="text-xs text-slate-300 mb-4">กรุณาตั้งชื่อผู้เล่นของคุณก่อนเริ่มเกม (ใช้แสดงในตารางอันดับ)</p>
+                <div class="space-y-2.5">
+                    <input id="welcomeNameInput" type="text" maxlength="16" autocomplete="off" placeholder="กรอกชื่อผู้เล่นของคุณ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-white placeholder-slate-400 text-sm text-center focus:outline-none focus:border-sky-400" />
+                    <button id="welcomeNameSubmitBtn" type="button" class="btn-bubble w-full font-display font-bold py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-500 text-slate-950 shadow-lg">
+                        เริ่มเลย!
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ========================================================= -->
@@ -570,6 +587,11 @@
             const playerNameInput = document.getElementById('playerNameInput');
             const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
             const leaderboardList = document.getElementById('leaderboardList');
+
+            // Welcome Name fields
+            const welcomeNameModal = document.getElementById('welcomeNameModal');
+            const welcomeNameInput = document.getElementById('welcomeNameInput');
+            const welcomeNameSubmitBtn = document.getElementById('welcomeNameSubmitBtn');
 
             // Mobile Controls
             const btnMobileDuck = document.getElementById('btnMobileDuck');
@@ -713,38 +735,51 @@
             let selectedSkinId = localStorage.getItem('er_selected_skin') || 'classic';
 
             // ---------------------------------------------------------
-            // Leaderboard (Other Players + Current Player)
+            // Leaderboard (Real players only, no fake bots)
             // ---------------------------------------------------------
-            const DEFAULT_RIVALS = [
-                { id: 'rival_1', name: 'สายฟ้าแลบ ⚡', score: 1240 },
-                { id: 'rival_2', name: 'นินจาเงา 🥷', score: 890 },
-                { id: 'rival_3', name: 'นักวิ่งสายชิลล์ 🏃', score: 620 },
-                { id: 'rival_4', name: 'เสือสมิง 🐯', score: 410 },
-                { id: 'rival_5', name: 'น้องใหม่ไฟแรง 🔥', score: 185 }
-            ];
-            let playerName = localStorage.getItem('er_player_name') || 'ผู้เล่น (คุณ)';
+            let playerName = localStorage.getItem('er_player_name') || '';
+            let leaderboardData = [];
+            try {
+                const savedLb = JSON.parse(localStorage.getItem('er_leaderboard') || '[]');
+                if (Array.isArray(savedLb)) leaderboardData = savedLb;
+            } catch (e) {}
+
+            function syncPlayerToLeaderboard() {
+                if (!playerName) return;
+                const existing = leaderboardData.find(e => e.id === deviceId);
+                if (existing) {
+                    existing.name = playerName;
+                    existing.score = Math.max(existing.score, highScore);
+                } else {
+                    leaderboardData.push({ id: deviceId, name: playerName, score: highScore });
+                }
+                try { localStorage.setItem('er_leaderboard', JSON.stringify(leaderboardData)); } catch (e) {}
+            }
 
             function renderLeaderboard() {
+                syncPlayerToLeaderboard();
                 playerNameInput.value = playerName;
-                const entries = [
-                    ...DEFAULT_RIVALS.map(r => ({ ...r, isMe: false })),
-                    { id: deviceId, name: playerName, score: highScore, isMe: true }
-                ].sort((a, b) => b.score - a.score);
+                const entries = [...leaderboardData].sort((a, b) => b.score - a.score);
 
                 leaderboardList.innerHTML = '';
+                if (entries.length === 0) {
+                    leaderboardList.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">ยังไม่มีสถิติผู้เล่น เริ่มวิ่งเพื่อบันทึกสถิติแรกเลย!</div>`;
+                    return;
+                }
                 entries.forEach((entry, idx) => {
                     const rank = idx + 1;
+                    const isMe = entry.id === deviceId;
                     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
                     const row = document.createElement('div');
                     row.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border ${
-                        entry.isMe
+                        isMe
                             ? 'bg-sky-500/25 border-sky-300 text-white shadow'
                             : 'bg-slate-900/60 border-white/10 text-slate-200'
                     }`;
                     row.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="font-display font-bold w-7 text-center text-sm">${medal}</span>
-                            <span class="text-xs sm:text-sm font-medium truncate">${entry.name}${entry.isMe ? ' <span class="text-[10px] text-sky-300">(คุณ)</span>' : ''}</span>
+                            <span class="text-xs sm:text-sm font-medium truncate">${entry.name}${isMe ? ' <span class="text-[10px] text-sky-300">(คุณ)</span>' : ''}</span>
                         </div>
                         <span class="font-display font-bold text-amber-300 text-sm tabular-nums">${entry.score} m</span>
                     `;
@@ -1048,6 +1083,9 @@
                 setModalVisible(pauseOverlay, false);
                 setModalVisible(gameOverOverlay, false);
                 syncAllUI();
+                if (!playerName) {
+                    setModalVisible(welcomeNameModal, true);
+                }
             }
 
             function startGame() {
@@ -1124,6 +1162,7 @@
                 }
                 totalCoins += runCoins;
                 saveData();
+                syncPlayerToLeaderboard();
                 syncAllUI();
 
                 const phase = getPhaseInfo(distance);
@@ -1741,6 +1780,18 @@
                     sound.playClick();
                     renderLeaderboard();
                 }
+            });
+            welcomeNameSubmitBtn.addEventListener('click', () => {
+                const name = welcomeNameInput.value.trim();
+                if (!name) {
+                    welcomeNameInput.focus();
+                    return;
+                }
+                playerName = name;
+                try { localStorage.setItem('er_player_name', playerName); } catch (e) {}
+                syncPlayerToLeaderboard();
+                sound.playClick();
+                setModalVisible(welcomeNameModal, false);
             });
             document.getElementById('openHowToBtn').addEventListener('click', () => {
                 sound.playClick();
