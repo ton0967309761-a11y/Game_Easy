@@ -1126,7 +1126,7 @@
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
                 groundY = height - Math.max(46, height * 0.14);
-                player.x = Math.max(58, Math.min(130, width * 0.16));
+                player.x = (width - player.w) / 2;
                 if (player.isGrounded) {
                     player.y = groundY - player.h;
                 } else {
