@@ -230,20 +230,24 @@
                 </button>
 
                 <!-- Secondary Navigation Buttons -->
-                <div class="grid grid-cols-4 gap-2">
-                    <button id="openSkinsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+                    <button id="openSkinsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-[11px] sm:text-xs font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">🎨</span>
                         <span>ตัวละคร</span>
                     </button>
-                    <button id="openRedeemBtn" type="button" class="btn-bubble bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 rounded-xl py-2.5 px-1 text-amber-200 text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                    <button id="openLeaderboardBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-[11px] sm:text-xs font-medium flex flex-col items-center gap-1">
+                        <span class="text-base sm:text-lg">🏆</span>
+                        <span>อันดับ</span>
+                    </button>
+                    <button id="openRedeemBtn" type="button" class="btn-bubble bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 rounded-xl py-2.5 px-1 text-amber-200 text-[11px] sm:text-xs font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">🎟️</span>
                         <span>ใส่โค้ด</span>
                     </button>
-                    <button id="openHowToBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                    <button id="openHowToBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-[11px] sm:text-xs font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">📖</span>
                         <span>วิธีเล่น</span>
                     </button>
-                    <button id="openSettingsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                    <button id="openSettingsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-[11px] sm:text-xs font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">⚙️</span>
                         <span>ตั้งค่า</span>
                     </button>
@@ -451,6 +455,34 @@
                 </div>
             </div>
         </div>
+
+        <!-- ========================================================= -->
+        <!-- 8. LEADERBOARD MODAL                                      -->
+        <!-- ========================================================= -->
+        <div id="leaderboardModal" class="modal-screen bg-slate-950/65">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90%] flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🏆 อันดับผู้เล่น</h2>
+                        <p class="text-xs text-slate-300">สถิติระยะทางสูงสุดของคุณเทียบกับผู้เล่นอื่น</p>
+                    </div>
+                    <button type="button" class="close-modal-btn btn-bubble bg-white/10 hover:bg-white/20 rounded-xl px-3 py-1.5 text-white font-bold" data-target="leaderboardModal">✕</button>
+                </div>
+
+                <!-- Player Name Input -->
+                <div class="flex gap-2 mb-3">
+                    <input id="playerNameInput" type="text" maxlength="16" placeholder="ตั้งชื่อผู้เล่นของคุณ..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-sky-400" />
+                    <button id="savePlayerNameBtn" type="button" class="btn-bubble px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">
+                        บันทึกชื่อ
+                    </button>
+                </div>
+
+                <!-- Ranked List -->
+                <div id="leaderboardList" class="space-y-2 overflow-y-auto pr-1 flex-1">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ========================================================= -->
@@ -532,6 +564,12 @@
             const submitRedeemBtn = document.getElementById('submitRedeemBtn');
             const redeemMessage = document.getElementById('redeemMessage');
             const deviceIdDisplay = document.getElementById('deviceIdDisplay');
+
+            // Leaderboard fields
+            const leaderboardModal = document.getElementById('leaderboardModal');
+            const playerNameInput = document.getElementById('playerNameInput');
+            const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
+            const leaderboardList = document.getElementById('leaderboardList');
 
             // Mobile Controls
             const btnMobileDuck = document.getElementById('btnMobileDuck');
@@ -673,6 +711,46 @@
                 if (Array.isArray(savedSkins) && savedSkins.length > 0) unlockedSkins = savedSkins;
             } catch (e) {}
             let selectedSkinId = localStorage.getItem('er_selected_skin') || 'classic';
+
+            // ---------------------------------------------------------
+            // Leaderboard (Other Players + Current Player)
+            // ---------------------------------------------------------
+            const DEFAULT_RIVALS = [
+                { id: 'rival_1', name: 'สายฟ้าแลบ ⚡', score: 1240 },
+                { id: 'rival_2', name: 'นินจาเงา 🥷', score: 890 },
+                { id: 'rival_3', name: 'นักวิ่งสายชิลล์ 🏃', score: 620 },
+                { id: 'rival_4', name: 'เสือสมิง 🐯', score: 410 },
+                { id: 'rival_5', name: 'น้องใหม่ไฟแรง 🔥', score: 185 }
+            ];
+            let playerName = localStorage.getItem('er_player_name') || 'ผู้เล่น (คุณ)';
+
+            function renderLeaderboard() {
+                playerNameInput.value = playerName;
+                const entries = [
+                    ...DEFAULT_RIVALS.map(r => ({ ...r, isMe: false })),
+                    { id: deviceId, name: playerName, score: highScore, isMe: true }
+                ].sort((a, b) => b.score - a.score);
+
+                leaderboardList.innerHTML = '';
+                entries.forEach((entry, idx) => {
+                    const rank = idx + 1;
+                    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border ${
+                        entry.isMe
+                            ? 'bg-sky-500/25 border-sky-300 text-white shadow'
+                            : 'bg-slate-900/60 border-white/10 text-slate-200'
+                    }`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-display font-bold w-7 text-center text-sm">${medal}</span>
+                            <span class="text-xs sm:text-sm font-medium truncate">${entry.name}${entry.isMe ? ' <span class="text-[10px] text-sky-300">(คุณ)</span>' : ''}</span>
+                        </div>
+                        <span class="font-display font-bold text-amber-300 text-sm tabular-nums">${entry.score} m</span>
+                    `;
+                    leaderboardList.appendChild(row);
+                });
+            }
 
             // ---------------------------------------------------------
             // Daily Play Limit (3/day, resets at midnight) & Device Lock
@@ -1649,6 +1727,20 @@
                 sound.playClick();
                 syncAllUI();
                 setModalVisible(skinsModal, true);
+            });
+            document.getElementById('openLeaderboardBtn').addEventListener('click', () => {
+                sound.playClick();
+                renderLeaderboard();
+                setModalVisible(leaderboardModal, true);
+            });
+            savePlayerNameBtn.addEventListener('click', () => {
+                const name = playerNameInput.value.trim();
+                if (name) {
+                    playerName = name;
+                    try { localStorage.setItem('er_player_name', playerName); } catch (e) {}
+                    sound.playClick();
+                    renderLeaderboard();
+                }
             });
             document.getElementById('openHowToBtn').addEventListener('click', () => {
                 sound.playClick();
