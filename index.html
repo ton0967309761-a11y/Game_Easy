@@ -524,6 +524,9 @@
         </button>
     </div>
 
+    <!-- Firebase Realtime Database (Compat SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="codes.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -735,8 +738,26 @@
             let selectedSkinId = localStorage.getItem('er_selected_skin') || 'classic';
 
             // ---------------------------------------------------------
-            // Leaderboard (Real players only, no fake bots)
+            // Firebase & Leaderboard (Shared across all players/devices)
             // ---------------------------------------------------------
+            const firebaseConfig = {
+                apiKey: "AIzaSyDCHaJ82QT7gASWNMb4-sEfrPI8PMH2Nz0",
+                authDomain: "mini-exhibition-of-feelings.firebaseapp.com",
+                databaseURL: "https://mini-exhibition-of-feelings-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "mini-exhibition-of-feelings",
+                storageBucket: "mini-exhibition-of-feelings.firebasestorage.app",
+                messagingSenderId: "99549120753",
+                appId: "1:99549120753:web:b3f2c9df2d2c5e4f828150",
+                measurementId: "G-JJYGZD6JH9"
+            };
+            let db = null;
+            try {
+                if (window.firebase) {
+                    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                    db = firebase.database();
+                }
+            } catch (e) {}
+
             let playerName = localStorage.getItem('er_player_name') || '';
             let leaderboardData = [];
             try {
@@ -754,19 +775,25 @@
                     leaderboardData.push({ id: deviceId, name: playerName, score: highScore });
                 }
                 try { localStorage.setItem('er_leaderboard', JSON.stringify(leaderboardData)); } catch (e) {}
+
+                if (db) {
+                    db.ref('leaderboard/' + deviceId).set({
+                        id: deviceId,
+                        name: playerName,
+                        score: highScore,
+                        updatedAt: Date.now()
+                    }).catch(() => {});
+                }
             }
 
-            function renderLeaderboard() {
-                syncPlayerToLeaderboard();
-                playerNameInput.value = playerName;
-                const entries = [...leaderboardData].sort((a, b) => b.score - a.score);
-
+            function drawLeaderboardEntries(entries) {
+                const sorted = [...entries].sort((a, b) => (b.score || 0) - (a.score || 0));
                 leaderboardList.innerHTML = '';
-                if (entries.length === 0) {
+                if (sorted.length === 0) {
                     leaderboardList.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">ยังไม่มีสถิติผู้เล่น เริ่มวิ่งเพื่อบันทึกสถิติแรกเลย!</div>`;
                     return;
                 }
-                entries.forEach((entry, idx) => {
+                sorted.forEach((entry, idx) => {
                     const rank = idx + 1;
                     const isMe = entry.id === deviceId;
                     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
@@ -785,6 +812,26 @@
                     `;
                     leaderboardList.appendChild(row);
                 });
+            }
+
+            function renderLeaderboard() {
+                syncPlayerToLeaderboard();
+                playerNameInput.value = playerName;
+                drawLeaderboardEntries(leaderboardData);
+
+                if (db) {
+                    db.ref('leaderboard').orderByChild('score').limitToLast(50).once('value')
+                        .then(snapshot => {
+                            const val = snapshot.val();
+                            if (val) {
+                                const remoteEntries = Object.values(val);
+                                leaderboardData = remoteEntries;
+                                try { localStorage.setItem('er_leaderboard', JSON.stringify(leaderboardData)); } catch (e) {}
+                                drawLeaderboardEntries(remoteEntries);
+                            }
+                        })
+                        .catch(() => {});
+                }
             }
 
             // ---------------------------------------------------------
