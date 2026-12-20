@@ -218,22 +218,32 @@
                 </div>
 
                 <!-- Primary Start Button -->
+                <div class="mb-2 text-xs sm:text-sm font-medium text-sky-200 bg-slate-900/50 border border-white/10 rounded-xl py-1.5 px-3 inline-flex items-center gap-2">
+                    <span>🎟️ สิทธิ์เล่นวันนี้:</span>
+                    <span id="menuPlaysRemaining" class="font-display font-bold text-amber-300">3</span>
+                    <span class="text-slate-400 text-[11px]">(รีเซ็ตเที่ยงคืน)</span>
+                </div>
+
                 <button id="playBtn" type="button" class="btn-bubble w-full font-display text-lg sm:text-xl font-bold py-3 sm:py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 text-slate-950 shadow-lg shadow-teal-500/30 border border-white/30 mb-3 flex items-center justify-center gap-2">
                     <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     เริ่มวิ่งเลย!
                 </button>
 
                 <!-- Secondary Navigation Buttons -->
-                <div class="grid grid-cols-3 gap-2">
-                    <button id="openSkinsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-2 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                <div class="grid grid-cols-4 gap-2">
+                    <button id="openSkinsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">🎨</span>
                         <span>ตัวละคร</span>
                     </button>
-                    <button id="openHowToBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-2 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                    <button id="openRedeemBtn" type="button" class="btn-bubble bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 rounded-xl py-2.5 px-1 text-amber-200 text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                        <span class="text-base sm:text-lg">🎟️</span>
+                        <span>ใส่โค้ด</span>
+                    </button>
+                    <button id="openHowToBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">📖</span>
                         <span>วิธีเล่น</span>
                     </button>
-                    <button id="openSettingsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-2 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
+                    <button id="openSettingsBtn" type="button" class="btn-bubble bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl py-2.5 px-1 text-white text-xs sm:text-sm font-medium flex flex-col items-center gap-1">
                         <span class="text-base sm:text-lg">⚙️</span>
                         <span>ตั้งค่า</span>
                     </button>
@@ -399,12 +409,45 @@
                 </div>
 
                 <div class="flex flex-col gap-2.5">
+                    <div class="text-xs text-sky-200">
+                        🎟️ สิทธิ์เล่นคงเหลือ: <span id="gameOverPlaysRemaining" class="font-display font-bold text-amber-300">0</span> เกม
+                    </div>
                     <button id="retryBtn" type="button" class="btn-bubble w-full font-display text-lg font-bold py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-lg shadow-orange-500/30">
                         🔄 เล่นอีกครั้ง
+                    </button>
+                    <button id="gameOverRedeemBtn" type="button" class="hidden btn-bubble w-full font-display font-bold py-2.5 rounded-2xl bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40">
+                        🎟️ ใส่โค้ดเพื่อเล่นเพิ่ม (+1 เกม)
                     </button>
                     <button id="gameOverMenuBtn" type="button" class="btn-bubble w-full font-semibold py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/15">
                         🏠 กลับเมนูหลัก
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 7. REDEEM CODE MODAL                                      -->
+        <!-- ========================================================= -->
+        <div id="redeemModal" class="modal-screen bg-slate-950/65">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-sm w-full">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🎟️ ใส่โค้ดเล่นเพิ่ม</h2>
+                    <button type="button" class="close-modal-btn btn-bubble bg-white/10 hover:bg-white/20 rounded-xl px-3 py-1.5 text-white font-bold" data-target="redeemModal">✕</button>
+                </div>
+                <p class="text-xs text-slate-300 mb-3">กรอกรหัสโค้ดเพื่อรับสิทธิ์เล่นเพิ่ม +1 เกม (1 โค้ดใช้ได้ 1 ครั้งต่อ 1 เครื่อง)</p>
+
+                <div class="space-y-2.5 mb-3">
+                    <input id="redeemCodeInput" type="text" autocomplete="off" placeholder="กรอกรหัสโค้ดที่นี่..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-white placeholder-slate-400 text-sm font-display uppercase tracking-wider focus:outline-none focus:border-amber-400" />
+                    <button id="submitRedeemBtn" type="button" class="btn-bubble w-full font-display font-bold py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-lg">
+                        ยืนยันรหัสโค้ด
+                    </button>
+                </div>
+
+                <div id="redeemMessage" class="hidden text-xs font-medium rounded-xl p-2.5 mb-3 text-center"></div>
+
+                <div class="bg-slate-900/60 border border-white/10 rounded-xl p-2.5 text-[11px] text-slate-400 flex items-center justify-between">
+                    <span>📱 รหัสเครื่องของคุณ:</span>
+                    <span id="deviceIdDisplay" class="font-mono text-slate-200 font-semibold">-</span>
                 </div>
             </div>
         </div>
@@ -432,6 +475,7 @@
         </button>
     </div>
 
+    <script src="codes.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
@@ -478,6 +522,16 @@
             const finalHighScoreVal = document.getElementById('finalHighScoreVal');
             const finalCoinsVal = document.getElementById('finalCoinsVal');
             const finalPhaseVal = document.getElementById('finalPhaseVal');
+            const gameOverPlaysRemaining = document.getElementById('gameOverPlaysRemaining');
+            const gameOverRedeemBtn = document.getElementById('gameOverRedeemBtn');
+
+            // Daily Limit & Redeem Code fields
+            const menuPlaysRemaining = document.getElementById('menuPlaysRemaining');
+            const redeemModal = document.getElementById('redeemModal');
+            const redeemCodeInput = document.getElementById('redeemCodeInput');
+            const submitRedeemBtn = document.getElementById('submitRedeemBtn');
+            const redeemMessage = document.getElementById('redeemMessage');
+            const deviceIdDisplay = document.getElementById('deviceIdDisplay');
 
             // Mobile Controls
             const btnMobileDuck = document.getElementById('btnMobileDuck');
@@ -620,6 +674,65 @@
             } catch (e) {}
             let selectedSkinId = localStorage.getItem('er_selected_skin') || 'classic';
 
+            // ---------------------------------------------------------
+            // Daily Play Limit (3/day, resets at midnight) & Device Lock
+            // ---------------------------------------------------------
+            const DAILY_FREE_PLAYS = 3;
+
+            function getTodayKey() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getOrCreateDeviceId() {
+                let id = localStorage.getItem('er_device_id');
+                if (!id) {
+                    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    const ts = Date.now().toString(36).slice(-4).toUpperCase();
+                    id = `DEV-${rand}-${ts}`;
+                    try { localStorage.setItem('er_device_id', id); } catch (e) {}
+                }
+                return id;
+            }
+
+            const deviceId = getOrCreateDeviceId();
+            let lastPlayDate = localStorage.getItem('er_play_date') || getTodayKey();
+            let dailyPlaysUsed = parseInt(localStorage.getItem('er_daily_plays_used') || '0', 10) || 0;
+            let bonusPlays = parseInt(localStorage.getItem('er_bonus_plays') || '0', 10) || 0;
+            let usedCodes = [];
+            try {
+                const savedUsed = JSON.parse(localStorage.getItem('er_used_codes') || '[]');
+                if (Array.isArray(savedUsed)) usedCodes = savedUsed;
+            } catch (e) {}
+
+            function refreshDailyPlaysIfNeeded() {
+                const today = getTodayKey();
+                if (lastPlayDate !== today) {
+                    lastPlayDate = today;
+                    dailyPlaysUsed = 0;
+                    saveData();
+                }
+            }
+
+            function getRemainingPlays() {
+                refreshDailyPlaysIfNeeded();
+                const freeLeft = Math.max(0, DAILY_FREE_PLAYS - dailyPlaysUsed);
+                return freeLeft + bonusPlays;
+            }
+
+            function consumeOnePlay() {
+                refreshDailyPlaysIfNeeded();
+                if (dailyPlaysUsed < DAILY_FREE_PLAYS) {
+                    dailyPlaysUsed += 1;
+                } else if (bonusPlays > 0) {
+                    bonusPlays -= 1;
+                }
+                saveData();
+            }
+
             let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
             let width = 800;
             let height = 450;
@@ -671,6 +784,10 @@
                     localStorage.setItem('er_total_coins', String(totalCoins));
                     localStorage.setItem('er_unlocked_skins', JSON.stringify(unlockedSkins));
                     localStorage.setItem('er_selected_skin', selectedSkinId);
+                    localStorage.setItem('er_play_date', lastPlayDate);
+                    localStorage.setItem('er_daily_plays_used', String(dailyPlaysUsed));
+                    localStorage.setItem('er_bonus_plays', String(bonusPlays));
+                    localStorage.setItem('er_used_codes', JSON.stringify(usedCodes));
                 } catch (e) {}
             }
 
@@ -696,6 +813,12 @@
                 menuTotalCoins.textContent = totalCoins;
                 hudHighScoreVal.textContent = highScore;
                 skinsModalCoins.textContent = totalCoins;
+
+                const remPlays = getRemainingPlays();
+                menuPlaysRemaining.textContent = `${remPlays} เกม`;
+                gameOverPlaysRemaining.textContent = remPlays;
+                gameOverRedeemBtn.classList.toggle('hidden', remPlays > 0);
+                deviceIdDisplay.textContent = deviceId;
 
                 document.querySelectorAll('.sound-on-icon').forEach(el => el.classList.toggle('hidden', sound.muted));
                 document.querySelectorAll('.sound-off-icon').forEach(el => el.classList.toggle('hidden', !sound.muted));
@@ -850,6 +973,12 @@
             }
 
             function startGame() {
+                if (getRemainingPlays() <= 0) {
+                    sound.playClick();
+                    openRedeemModal('สิทธิ์เล่นวันนี้หมดแล้ว! กรอกโค้ดเพื่อเล่นเพิ่ม หรือรอรีเซ็ตตอนเที่ยงคืน');
+                    return;
+                }
+                consumeOnePlay();
                 sound.init();
                 sound.playClick();
                 gameState = 'PLAYING';
@@ -1458,6 +1587,64 @@
 
             // Main Menu Buttons
             document.getElementById('playBtn').addEventListener('click', startGame);
+
+            function showRedeemFeedback(msg, isError) {
+                redeemMessage.textContent = msg;
+                redeemMessage.classList.remove('hidden', 'bg-rose-500/20', 'text-rose-200', 'border-rose-400/30', 'bg-emerald-500/20', 'text-emerald-200', 'border-emerald-400/30');
+                if (isError) {
+                    redeemMessage.classList.add('bg-rose-500/20', 'text-rose-200', 'border', 'border-rose-400/30');
+                } else {
+                    redeemMessage.classList.add('bg-emerald-500/20', 'text-emerald-200', 'border', 'border-emerald-400/30');
+                }
+            }
+
+            function openRedeemModal(initialMsg = '') {
+                redeemCodeInput.value = '';
+                if (initialMsg) {
+                    showRedeemFeedback(initialMsg, true);
+                } else {
+                    redeemMessage.classList.add('hidden');
+                }
+                syncAllUI();
+                setModalVisible(redeemModal, true);
+            }
+
+            document.getElementById('openRedeemBtn').addEventListener('click', () => {
+                sound.playClick();
+                openRedeemModal();
+            });
+            gameOverRedeemBtn.addEventListener('click', () => {
+                sound.playClick();
+                openRedeemModal();
+            });
+
+            submitRedeemBtn.addEventListener('click', () => {
+                const rawCode = redeemCodeInput.value.trim().toUpperCase();
+                if (!rawCode) {
+                    showRedeemFeedback('กรุณากรอกรหัสโค้ดก่อนกดยืนยัน', true);
+                    return;
+                }
+                const validCodes = Array.isArray(window.GAME_CODES) ? window.GAME_CODES.map(c => String(c).trim().toUpperCase()) : [];
+                if (!validCodes.includes(rawCode)) {
+                    sound.playClick();
+                    showRedeemFeedback('❌ รหัสโค้ดไม่ถูกต้อง', true);
+                    return;
+                }
+                const deviceCodeKey = `${deviceId}:${rawCode}`;
+                if (usedCodes.includes(deviceCodeKey) || usedCodes.includes(rawCode)) {
+                    sound.playClick();
+                    showRedeemFeedback('⚠️ โค้ดนี้ถูกใช้งานบนเครื่องนี้ไปแล้ว (1 โค้ด / 1 ครั้ง / 1 เครื่อง)', true);
+                    return;
+                }
+
+                usedCodes.push(deviceCodeKey);
+                bonusPlays += 1;
+                saveData();
+                sound.playBuy();
+                syncAllUI();
+                redeemCodeInput.value = '';
+                showRedeemFeedback(`✅ สำเร็จ! ได้รับสิทธิ์เล่นเพิ่ม +1 เกม (คงเหลือ ${getRemainingPlays()} เกม)`, false);
+            });
             document.getElementById('openSkinsBtn').addEventListener('click', () => {
                 sound.playClick();
                 syncAllUI();
