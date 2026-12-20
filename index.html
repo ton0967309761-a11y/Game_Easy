@@ -361,10 +361,10 @@
 
                 <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-3 text-xs space-y-1.5 mb-3">
                     <div class="font-bold text-sky-300 mb-1">🎒 ไอเทมตัวช่วยพิเศษ</div>
-                    <div class="flex justify-between text-amber-200"><span>📚 หนังสือ (3 วิ)</span><span>วิ่งเร็วมาก + ทะลุทุกสิ่ง!</span></div>
-                    <div class="flex justify-between text-pink-200"><span>🧼 ยางลบ (5 วิ)</span><span>ลบสิ่งกีดขวางทั้งหมดออก</span></div>
-                    <div class="flex justify-between text-sky-200"><span>🖊️ ปากกา (5 วิ)</span><span>ช่วยให้วิ่งช้าลง คุมง่ายขึ้น</span></div>
-                    <div class="flex justify-between text-emerald-200"><span>✏️ ดินสอ (5 วิ)</span><span>ลบข้อสอบ 0 คะแนน และ F ออก</span></div>
+                    <div class="flex justify-between text-amber-200"><span>📚 หนังสือ (7 วิ)</span><span>วิ่งเร็วมาก + ทะลุทุกสิ่ง!</span></div>
+                    <div class="flex justify-between text-pink-200"><span>🧼 ยางลบ (7 วิ)</span><span>ลบสิ่งกีดขวางทั้งหมดออก</span></div>
+                    <div class="flex justify-between text-sky-200"><span>🖊️ ปากกา (7 วิ)</span><span>ช่วยให้วิ่งช้าลง คุมง่ายขึ้น</span></div>
+                    <div class="flex justify-between text-emerald-200"><span>✏️ ดินสอ (7 วิ)</span><span>ลบข้อสอบ 0 คะแนน และ F ออก</span></div>
                 </div>
 
                 <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-3 text-xs space-y-1.5">
@@ -1537,19 +1537,19 @@
                     if (Math.hypot(dx, dy) < 38) {
                         sound.playMilestone();
                         if (pu.type === 'book') {
-                            activeEffects.book = 3.0;
-                            showMilestone('📚 หนังสือ! วิ่งเร็ว+ทะลุ 3 วิ');
+                            activeEffects.book = 7.0;
+                            showMilestone('📚 หนังสือ! วิ่งเร็ว+ทะลุ 7 วิ');
                         } else if (pu.type === 'eraser') {
-                            activeEffects.eraser = 5.0;
+                            activeEffects.eraser = 7.0;
                             obstacles = [];
-                            showMilestone('🧼 ยางลบ! ลบสิ่งกีดขวาง 5 วิ');
+                            showMilestone('🧼 ยางลบ! ลบสิ่งกีดขวาง 7 วิ');
                         } else if (pu.type === 'pen') {
-                            activeEffects.pen = 5.0;
-                            showMilestone('🖊️ ปากกา! วิ่งช้าลง 5 วิ');
+                            activeEffects.pen = 7.0;
+                            showMilestone('🖊️ ปากกา! วิ่งช้าลง 7 วิ');
                         } else if (pu.type === 'pencil') {
-                            activeEffects.pencil = 5.0;
+                            activeEffects.pencil = 7.0;
                             obstacles = obstacles.filter(o => o.type !== 'exam0' && o.type !== 'gradeF');
-                            showMilestone('✏️ ดินสอ! ลบข้อสอบ 0 และ F 5 วิ');
+                            showMilestone('✏️ ดินสอ! ลบข้อสอบ 0 และ F 7 วิ');
                         }
                         powerups.splice(i, 1);
                     }
