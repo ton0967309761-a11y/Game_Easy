@@ -538,7 +538,7 @@
             <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90%] flex flex-col">
                 <div class="flex items-center justify-between mb-3">
                     <div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🏆 อันดับผู้เล่น</h2>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">🏆 อันดับผู้เล่น <span id="leaderboardCountBadge" class="text-sm sm:text-base font-normal text-sky-300"></span></h2>
                         <p class="text-xs text-slate-300">สถิติระยะทางสูงสุดของคุณเทียบกับผู้เล่นอื่น</p>
                     </div>
                     <button type="button" class="close-modal-btn btn-bubble bg-white/10 hover:bg-white/20 rounded-xl px-3 py-1.5 text-white font-bold" data-target="leaderboardModal">✕</button>
@@ -669,6 +669,7 @@
             const playerNameInput = document.getElementById('playerNameInput');
             const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
             const leaderboardList = document.getElementById('leaderboardList');
+            const leaderboardCountBadge = document.getElementById('leaderboardCountBadge');
             const leaderboardNameError = document.getElementById('leaderboardNameError');
 
             // Welcome Name fields
@@ -869,6 +870,9 @@
 
             function drawLeaderboardEntries(entries) {
                 const sorted = [...entries].sort((a, b) => (b.score || 0) - (a.score || 0));
+                if (leaderboardCountBadge) {
+                    leaderboardCountBadge.textContent = `(${sorted.length} คน)`;
+                }
                 leaderboardList.innerHTML = '';
                 if (sorted.length === 0) {
                     leaderboardList.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">ยังไม่มีสถิติผู้เล่น เริ่มวิ่งเพื่อบันทึกสถิติแรกเลย!</div>`;
