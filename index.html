@@ -2,7 +2,10 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>วิ่งทะยานไม่สิ้นสุด - Endless Runner</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -41,13 +44,28 @@
             box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 3px rgba(255, 255, 255, 0.14);
             background-color: #0ea5e9;
         }
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             body {
-                padding: 0.5rem;
+                padding: 0;
             }
             #game-wrapper {
-                aspect-ratio: 4 / 3;
-                border-radius: 1rem;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                max-width: none;
+                aspect-ratio: auto;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            #hud {
+                padding-top: max(0.75rem, env(safe-area-inset-top));
+                padding-left: max(0.75rem, env(safe-area-inset-left));
+                padding-right: max(0.75rem, env(safe-area-inset-right));
+            }
+            #mobileControls {
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
             }
         }
         /* Canvas Layer (z-index: 1) */
