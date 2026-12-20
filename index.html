@@ -539,6 +539,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="codes.js"></script>
+    <script src="vip-codes.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
@@ -876,6 +877,7 @@
             let lastPlayDate = localStorage.getItem('er_play_date') || getTodayKey();
             let dailyPlaysUsed = parseInt(localStorage.getItem('er_daily_plays_used') || '0', 10) || 0;
             let bonusPlays = parseInt(localStorage.getItem('er_bonus_plays') || '0', 10) || 0;
+            let isVip = localStorage.getItem('er_is_vip') === 'true';
             let usedCodes = [];
             try {
                 const savedUsed = JSON.parse(localStorage.getItem('er_used_codes') || '[]');
@@ -892,12 +894,14 @@
             }
 
             function getRemainingPlays() {
+                if (isVip) return Infinity;
                 refreshDailyPlaysIfNeeded();
                 const freeLeft = Math.max(0, DAILY_FREE_PLAYS - dailyPlaysUsed);
                 return freeLeft + bonusPlays;
             }
 
             function consumeOnePlay() {
+                if (isVip) return;
                 refreshDailyPlaysIfNeeded();
                 if (dailyPlaysUsed < DAILY_FREE_PLAYS) {
                     dailyPlaysUsed += 1;
@@ -970,6 +974,7 @@
                     localStorage.setItem('er_play_date', lastPlayDate);
                     localStorage.setItem('er_daily_plays_used', String(dailyPlaysUsed));
                     localStorage.setItem('er_bonus_plays', String(bonusPlays));
+                    localStorage.setItem('er_is_vip', String(isVip));
                     localStorage.setItem('er_used_codes', JSON.stringify(usedCodes));
                 } catch (e) {}
             }
@@ -998,9 +1003,9 @@
                 skinsModalCoins.textContent = totalCoins;
 
                 const remPlays = getRemainingPlays();
-                menuPlaysRemaining.textContent = `${remPlays} เกม`;
-                gameOverPlaysRemaining.textContent = remPlays;
-                gameOverRedeemBtn.classList.toggle('hidden', remPlays > 0);
+                menuPlaysRemaining.textContent = isVip ? '👑 ไม่จำกัด (VIP)' : `${remPlays} เกม`;
+                gameOverPlaysRemaining.textContent = isVip ? '👑 ไม่จำกัด (VIP)' : remPlays;
+                gameOverRedeemBtn.classList.toggle('hidden', isVip || remPlays > 0);
                 deviceIdDisplay.textContent = deviceId;
 
                 document.querySelectorAll('.sound-on-icon').forEach(el => el.classList.toggle('hidden', sound.muted));
@@ -1937,7 +1942,11 @@
                     return;
                 }
                 const validCodes = Array.isArray(window.GAME_CODES) ? window.GAME_CODES.map(c => String(c).trim().toUpperCase()) : [];
-                if (!validCodes.includes(rawCode)) {
+                const validVipCodes = Array.isArray(window.VIP_CODES) ? window.VIP_CODES.map(c => String(c).trim().toUpperCase()) : [];
+                const isVipCode = validVipCodes.includes(rawCode);
+                const isNormalCode = validCodes.includes(rawCode);
+
+                if (!isVipCode && !isNormalCode) {
                     sound.playClick();
                     showRedeemFeedback('❌ รหัสโค้ดไม่ถูกต้อง', true);
                     return;
@@ -1950,6 +1959,16 @@
                 }
 
                 usedCodes.push(deviceCodeKey);
+                if (isVipCode) {
+                    isVip = true;
+                    saveData();
+                    sound.playMilestone();
+                    syncAllUI();
+                    redeemCodeInput.value = '';
+                    showRedeemFeedback('👑 ยินดีด้วย! คุณได้รับสิทธิ์ VIP เล่นได้ไม่จำกัดแล้ว!', false);
+                    return;
+                }
+
                 bonusPlays += 1;
                 saveData();
                 sound.playBuy();
