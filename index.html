@@ -470,12 +470,13 @@
                 </div>
 
                 <!-- Player Name Input -->
-                <div class="flex gap-2 mb-3">
+                <div class="flex gap-2 mb-2">
                     <input id="playerNameInput" type="text" maxlength="16" placeholder="ตั้งชื่อผู้เล่นของคุณ..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-sky-400" />
                     <button id="savePlayerNameBtn" type="button" class="btn-bubble px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm">
                         บันทึกชื่อ
                     </button>
                 </div>
+                <div id="leaderboardNameError" class="hidden text-xs text-rose-300 mb-2 text-center"></div>
 
                 <!-- Ranked List -->
                 <div id="leaderboardList" class="space-y-2 overflow-y-auto pr-1 flex-1">
@@ -494,6 +495,7 @@
                 <p class="text-xs text-slate-300 mb-4">กรุณาตั้งชื่อผู้เล่นของคุณก่อนเริ่มเกม (ใช้แสดงในตารางอันดับ)</p>
                 <div class="space-y-2.5">
                     <input id="welcomeNameInput" type="text" maxlength="16" autocomplete="off" placeholder="กรอกชื่อผู้เล่นของคุณ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-white placeholder-slate-400 text-sm text-center focus:outline-none focus:border-sky-400" />
+                    <div id="welcomeNameError" class="hidden text-xs text-rose-300"></div>
                     <button id="welcomeNameSubmitBtn" type="button" class="btn-bubble w-full font-display font-bold py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-500 text-slate-950 shadow-lg">
                         เริ่มเลย!
                     </button>
@@ -590,10 +592,12 @@
             const playerNameInput = document.getElementById('playerNameInput');
             const savePlayerNameBtn = document.getElementById('savePlayerNameBtn');
             const leaderboardList = document.getElementById('leaderboardList');
+            const leaderboardNameError = document.getElementById('leaderboardNameError');
 
             // Welcome Name fields
             const welcomeNameModal = document.getElementById('welcomeNameModal');
             const welcomeNameInput = document.getElementById('welcomeNameInput');
+            const welcomeNameError = document.getElementById('welcomeNameError');
             const welcomeNameSubmitBtn = document.getElementById('welcomeNameSubmitBtn');
 
             // Mobile Controls
@@ -1819,19 +1823,46 @@
                 renderLeaderboard();
                 setModalVisible(leaderboardModal, true);
             });
-            savePlayerNameBtn.addEventListener('click', () => {
-                const name = playerNameInput.value.trim();
-                if (name) {
-                    playerName = name;
-                    try { localStorage.setItem('er_player_name', playerName); } catch (e) {}
-                    sound.playClick();
-                    renderLeaderboard();
+            async function isNameTaken(name) {
+                const target = name.trim().toLowerCase();
+                let entries = leaderboardData;
+                if (db) {
+                    try {
+                        const snap = await db.ref('leaderboard').once('value');
+                        const val = snap.val();
+                        if (val) {
+                            entries = Object.values(val);
+                            leaderboardData = entries;
+                        }
+                    } catch (e) {}
                 }
+                return entries.some(e => e.id !== deviceId && String(e.name || '').trim().toLowerCase() === target);
+            }
+
+            savePlayerNameBtn.addEventListener('click', async () => {
+                const name = playerNameInput.value.trim();
+                leaderboardNameError.classList.add('hidden');
+                if (!name) return;
+                if (await isNameTaken(name)) {
+                    leaderboardNameError.textContent = '⚠️ ชื่อนี้มีผู้เล่นอื่นใช้แล้ว กรุณาใช้ชื่ออื่น';
+                    leaderboardNameError.classList.remove('hidden');
+                    return;
+                }
+                playerName = name;
+                try { localStorage.setItem('er_player_name', playerName); } catch (e) {}
+                sound.playClick();
+                renderLeaderboard();
             });
-            welcomeNameSubmitBtn.addEventListener('click', () => {
+            welcomeNameSubmitBtn.addEventListener('click', async () => {
                 const name = welcomeNameInput.value.trim();
+                welcomeNameError.classList.add('hidden');
                 if (!name) {
                     welcomeNameInput.focus();
+                    return;
+                }
+                if (await isNameTaken(name)) {
+                    welcomeNameError.textContent = '⚠️ ชื่อนี้มีผู้เล่นอื่นใช้แล้ว กรุณาใช้ชื่ออื่น';
+                    welcomeNameError.classList.remove('hidden');
                     return;
                 }
                 playerName = name;
