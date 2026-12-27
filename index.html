@@ -592,19 +592,19 @@
     <!-- ========================================================= -->
     <div id="mobileControls" class="hidden pointer-events-none fixed inset-x-0 bottom-0 p-4 sm:p-6 items-end justify-between z-20">
         <!-- Slide / Duck Button (Bottom Left, Holdable) -->
-        <button id="btnMobileDuck" type="button" aria-label="สไลด์ / ก้ม" class="mobile-ctrl-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-400/90 to-amber-600/90 border-2 border-amber-200/80 text-white shadow-xl flex flex-col items-center justify-center gap-0.5 backdrop-blur-sm">
-            <svg class="w-7 h-7 sm:w-8 sm:h-8 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        <button id="btnMobileDuck" type="button" aria-label="หมอบ / สไลด์" class="mobile-ctrl-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-900/55 border-[3px] border-white/50 ring-2 ring-slate-900/60 text-white/85 shadow-xl flex items-center justify-center backdrop-blur-sm">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="8.5" y="3" width="7" height="2" rx="1"/>
+                <path d="M9 6.5h6v5.5h2.2c1.1 0 1.6 1.3.8 2.1l-5.2 5.4c-.5.5-1.2.5-1.7 0l-5.2-5.4c-.8-.8-.3-2.1.8-2.1H9V6.5z"/>
             </svg>
-            <span class="font-display text-xs sm:text-sm font-bold leading-none pointer-events-none">สไลด์/ก้ม</span>
         </button>
 
         <!-- Jump Button (Bottom Right, Supports Double Jump) -->
-        <button id="btnMobileJump" type="button" aria-label="กระโดด" class="mobile-ctrl-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-sky-400/90 to-blue-600/90 border-2 border-sky-200/80 text-white shadow-xl flex flex-col items-center justify-center gap-0.5 backdrop-blur-sm">
-            <svg class="w-7 h-7 sm:w-8 sm:h-8 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+        <button id="btnMobileJump" type="button" aria-label="กระโดด" class="mobile-ctrl-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-900/55 border-[3px] border-white/50 ring-2 ring-slate-900/60 text-white/85 shadow-xl flex items-center justify-center backdrop-blur-sm">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.8 4.5l5.2 5.4c.8.8.3 2.1-.8 2.1H15v5.5H9V12H6.8c-1.1 0-1.6-1.3-.8-2.1l5.2-5.4c.4-.5 1.2-.5 1.6 0z"/>
+                <rect x="8.5" y="19" width="7" height="2" rx="1"/>
             </svg>
-            <span class="font-display text-xs sm:text-sm font-bold leading-none pointer-events-none">กระโดด</span>
         </button>
     </div>
 
