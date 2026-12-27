@@ -1016,9 +1016,9 @@
                 duckH: 32,
                 h: 56,
                 vy: 0,
-                gravity: 2150,
-                jumpForce: -720,
-                doubleJumpForce: -640,
+                gravity: 1720,
+                jumpForce: -650,
+                doubleJumpForce: -580,
                 jumpsRemaining: 2,
                 isGrounded: true,
                 isDucking: false,
@@ -1410,34 +1410,34 @@
                 const rand = Math.random();
                 if (distance < 200) {
                     if (rand < 0.55) {
-                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 52, w: 38, h: 52 });
+                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 42, w: 32, h: 42 });
                     } else {
-                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 64, w: 34, h: 64 });
+                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 50, w: 28, h: 50 });
                     }
                 } else if (distance < 500) {
                     if (rand < 0.35) {
-                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 52, w: 38, h: 52 });
+                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 42, w: 32, h: 42 });
                     } else if (rand < 0.68) {
-                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 64, w: 34, h: 64 });
+                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 50, w: 28, h: 50 });
                     } else {
-                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'exam0', x: width + 40, y: groundY - 76, w: 38, h: 42, phase: Math.random() * Math.PI * 2 });
+                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'exam0', x: width + 40, y: groundY - 72, w: 32, h: 34, phase: Math.random() * Math.PI * 2 });
                     }
                 } else {
                     if (rand < 0.28) {
-                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 52, w: 38, h: 52 });
+                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 42, w: 32, h: 42 });
                         if (activeEffects.pencil <= 0 && Math.random() < (distance >= 1000 ? 0.65 : 0.45)) {
-                            obstacles.push({ type: 'gradeF', x: width + 195, y: groundY - 64, w: 34, h: 64 });
+                            obstacles.push({ type: 'gradeF', x: width + 205, y: groundY - 50, w: 28, h: 50 });
                         }
                     } else if (rand < 0.56) {
-                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 64, w: 34, h: 64 });
+                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'gradeF', x: width + 40, y: groundY - 50, w: 28, h: 50 });
                     } else if (rand < 0.82) {
                         if (activeEffects.pencil <= 0) {
                             const flyHeight = Math.random() < 0.55 ? 42 : 82;
-                            obstacles.push({ type: 'exam0', x: width + 40, y: groundY - flyHeight - 42, w: 38, h: 42, phase: Math.random() * Math.PI * 2 });
+                            obstacles.push({ type: 'exam0', x: width + 40, y: groundY - flyHeight - 34, w: 32, h: 34, phase: Math.random() * Math.PI * 2 });
                         }
                     } else {
-                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 52, w: 38, h: 52 });
-                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'exam0', x: width + 225, y: groundY - 76, w: 38, h: 42, phase: Math.random() * Math.PI * 2 });
+                        obstacles.push({ type: 'teacher', x: width + 40, y: groundY - 42, w: 32, h: 42 });
+                        if (activeEffects.pencil <= 0) obstacles.push({ type: 'exam0', x: width + 230, y: groundY - 72, w: 32, h: 34, phase: Math.random() * Math.PI * 2 });
                     }
                 }
             }
@@ -1526,8 +1526,9 @@
                     }
                 }
 
-                // Player Physics
-                player.vy += player.gravity * dt;
+                // Player Physics (Smooth & realistic arc)
+                const grav = player.vy > 0 ? player.gravity * 1.12 : player.gravity;
+                player.vy += grav * dt;
                 player.y += player.vy * dt;
                 if (!player.isGrounded && player.jumpsRemaining === 0) {
                     player.spinAngle += dt * 15;
@@ -1595,7 +1596,7 @@
                         obstacles.splice(i, 1);
                         continue;
                     }
-                    if (activeEffects.book <= 0 && px < ob.x + ob.w - 4 && px + pw > ob.x + 4 && py < ob.y + ob.h - 4 && py + ph > ob.y + 4) {
+                    if (activeEffects.book <= 0 && px < ob.x + ob.w - 6 && px + pw > ob.x + 6 && py < ob.y + ob.h - 6 && py + ph > ob.y + 6) {
                         triggerGameOver();
                         return;
                     }
