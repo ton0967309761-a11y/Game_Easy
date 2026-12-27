@@ -319,6 +319,13 @@
                         <span>ตั้งค่า</span>
                     </button>
                 </div>
+
+                <!-- Valentine Gift Box Button -->
+                <button id="openGiftBtn" type="button" class="btn-bubble w-full mt-2.5 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-500/30 via-pink-500/30 to-amber-500/30 hover:from-rose-500/45 hover:to-pink-500/45 border border-pink-300/40 text-white flex items-center justify-center gap-2 shadow-lg">
+                    <span class="text-xl animate-bounce">🎁</span>
+                    <span class="font-display font-bold text-xs sm:text-sm text-pink-200">Happy Valentine's Day</span>
+                    <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-amber-200 font-medium">แตะเพื่อเปิด</span>
+                </button>
             </div>
         </div>
 
@@ -604,8 +611,34 @@
     <!-- Firebase Realtime Database (Compat SDK) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+        <!-- ========================================================= -->
+        <!-- 10. GIFT BOX MODAL                                        -->
+        <!-- ========================================================= -->
+        <div id="giftModal" class="modal-screen bg-slate-950/75">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center relative">
+                <button type="button" class="close-modal-btn btn-bubble absolute top-4 right-4 bg-white/10 hover:bg-white/20 rounded-xl px-3 py-1.5 text-white font-bold" data-target="giftModal">✕</button>
+                <div class="text-5xl mb-2 animate-float">🎁</div>
+                <h2 id="giftTitle" class="font-display text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-rose-300 to-amber-200 mb-1">
+                    Happy Valentine's Day
+                </h2>
+                <p id="giftSubtitle" class="text-xs text-slate-300 mb-4">แตะเพื่อเปิด (เฉพาะอันดับ 1-3 และถึงเวลาที่กำหนด)</p>
+
+                <button id="tapOpenGiftBtn" type="button" class="btn-bubble w-full font-display font-bold py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg shadow-rose-500/30 mb-3">
+                    🎁 แตะเพื่อเปิด
+                </button>
+
+                <div id="giftStatusBox" class="hidden text-xs font-medium rounded-2xl p-3 mb-2 text-center"></div>
+
+                <div id="giftRewardBox" class="hidden bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-3.5 mt-2">
+                    <div class="text-xs text-emerald-200 mb-1.5" id="giftSecretMsg"></div>
+                    <div id="giftSecretCode" class="font-mono text-lg font-extrabold text-amber-300 bg-slate-900/80 border border-amber-400/30 rounded-xl py-2 px-3 select-all tracking-wider"></div>
+                </div>
+            </div>
+        </div>
+
     <script src="codes.js?v=2"></script>
     <script src="vip-codes.js?v=2"></script>
+    <script src="gift-config.js?v=1"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
@@ -677,6 +710,16 @@
             const welcomeNameInput = document.getElementById('welcomeNameInput');
             const welcomeNameError = document.getElementById('welcomeNameError');
             const welcomeNameSubmitBtn = document.getElementById('welcomeNameSubmitBtn');
+
+            // Gift Box fields
+            const giftModal = document.getElementById('giftModal');
+            const giftTitle = document.getElementById('giftTitle');
+            const giftSubtitle = document.getElementById('giftSubtitle');
+            const tapOpenGiftBtn = document.getElementById('tapOpenGiftBtn');
+            const giftStatusBox = document.getElementById('giftStatusBox');
+            const giftRewardBox = document.getElementById('giftRewardBox');
+            const giftSecretMsg = document.getElementById('giftSecretMsg');
+            const giftSecretCode = document.getElementById('giftSecretCode');
 
             // Mobile Controls
             const btnMobileDuck = document.getElementById('btnMobileDuck');
@@ -2117,6 +2160,68 @@
                 confirmResetBox.classList.add('hidden');
                 syncAllUI();
                 setModalVisible(settingsModal, true);
+            });
+
+            // Gift Box Modal & Unlock Logic
+            function showGiftStatus(msg, isError) {
+                giftStatusBox.textContent = msg;
+                giftStatusBox.className = `text-xs font-medium rounded-2xl p-3 mb-2 text-center border ${
+                    isError ? 'bg-rose-500/20 text-rose-200 border-rose-400/30' : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                }`;
+            }
+
+            document.getElementById('openGiftBtn').addEventListener('click', () => {
+                sound.playClick();
+                const cfg = window.GIFT_CONFIG || {};
+                giftTitle.textContent = cfg.title || "Happy Valentine's Day";
+                giftSubtitle.textContent = `${cfg.subtitle || 'แตะเพื่อเปิด'} (เฉพาะอันดับ 1-${cfg.maxRank || 3})`;
+                giftStatusBox.classList.add('hidden');
+                giftRewardBox.classList.add('hidden');
+                setModalVisible(giftModal, true);
+            });
+
+            tapOpenGiftBtn.addEventListener('click', async () => {
+                sound.playClick();
+                const cfg = window.GIFT_CONFIG || {};
+                const unlockMs = new Date(cfg.unlockTimeISO || '2026-12-27T16:55:00+07:00').getTime();
+                const nowMs = Date.now();
+
+                if (nowMs < unlockMs) {
+                    const diffSec = Math.ceil((unlockMs - nowMs) / 1000);
+                    const mins = Math.floor(diffSec / 60);
+                    const secs = diffSec % 60;
+                    showGiftStatus(`⏳ ยังไม่ถึงเวลาเปิด! เปิดได้วันที่ 27 ธ.ค. 2569 เวลา 16:55 น. (อีก ${mins} นาที ${secs} วินาที)`, true);
+                    return;
+                }
+
+                showGiftStatus('⏳ กำลังตรวจสอบอันดับของคุณ...', false);
+                let entries = leaderboardData;
+                if (db) {
+                    try {
+                        const snap = await db.ref('leaderboard').once('value');
+                        const val = snap.val();
+                        if (val) {
+                            entries = Object.values(val);
+                            leaderboardData = entries;
+                        }
+                    } catch (e) {}
+                }
+
+                const sorted = [...entries].sort((a, b) => (b.score || 0) - (a.score || 0));
+                const myIndex = sorted.findIndex(e => e.id === deviceId);
+                const myRank = myIndex >= 0 ? myIndex + 1 : -1;
+                const maxRank = cfg.maxRank || 3;
+
+                if (myRank < 1 || myRank > maxRank) {
+                    showGiftStatus(`🔒 เฉพาะผู้เล่นอันดับ 1-${maxRank} เท่านั้นที่เปิดได้! (อันดับของคุณตอนนี้: ${myRank > 0 ? '#' + myRank : 'ยังไม่มีสถิติ'})`, true);
+                    return;
+                }
+
+                sound.playMilestone();
+                giftStatusBox.classList.add('hidden');
+                giftSecretMsg.textContent = cfg.secretMessage || '🎉 ยินดีด้วย! เปิดกล่องของขวัญสำเร็จ!';
+                giftSecretCode.textContent = cfg.secretCode || 'VALENTINE2026';
+                giftRewardBox.classList.remove('hidden');
             });
 
             // Close Modal Buttons
