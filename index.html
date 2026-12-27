@@ -2310,7 +2310,9 @@
                 sound.playClick();
                 const cfg = window.GIFT_CONFIG || {};
                 giftTitle.textContent = cfg.title || "Happy Valentine's Day";
-                giftSubtitle.textContent = `${cfg.subtitle || 'แตะเพื่อเปิด'} (เฉพาะอันดับ 1-${cfg.maxRank || 3})`;
+                const maxRank = cfg.maxRank || 3;
+                const rankText = maxRank === 1 ? '1' : `1-${maxRank}`;
+                giftSubtitle.textContent = `${cfg.subtitle || 'แตะเพื่อเปิด'} (เฉพาะอันดับ ${rankText})`;
                 giftStatusBox.classList.add('hidden');
                 giftRewardBox.classList.add('hidden');
                 setModalVisible(giftModal, true);
@@ -2359,7 +2361,8 @@
                 const maxRank = cfg.maxRank || 3;
 
                 if (myRank < 1 || myRank > maxRank) {
-                    showGiftStatus(`🔒 เฉพาะผู้เล่นอันดับ 1-${maxRank} เท่านั้นที่เปิดได้! (อันดับของคุณตอนนี้: ${myRank > 0 ? '#' + myRank : 'ยังไม่มีสถิติ'})`, true);
+                    const rankText = maxRank === 1 ? '1' : `1-${maxRank}`;
+                    showGiftStatus(`🔒 เฉพาะผู้เล่นอันดับ ${rankText} เท่านั้นที่เปิดได้! (อันดับของคุณตอนนี้: ${myRank > 0 ? '#' + myRank : 'ยังไม่มีสถิติ'})`, true);
                     return;
                 }
 
