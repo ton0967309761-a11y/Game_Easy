@@ -321,10 +321,10 @@
                 </div>
 
                 <!-- Valentine Gift Box Button -->
-                <button id="openGiftBtn" type="button" class="btn-bubble w-full mt-2.5 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-500/30 via-pink-500/30 to-amber-500/30 hover:from-rose-500/45 hover:to-pink-500/45 border border-pink-300/40 text-white flex items-center justify-center gap-2 shadow-lg">
+                <button id="openGiftBtn" type="button" class="btn-bubble w-full mt-2.5 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-500/30 via-pink-500/30 to-amber-500/30 hover:from-rose-500/45 hover:to-pink-500/45 border border-pink-300/40 text-white flex flex-wrap items-center justify-center gap-2 shadow-lg">
                     <span class="text-xl animate-bounce">🎁</span>
-                    <span class="font-display font-bold text-xs sm:text-sm text-pink-200">Happy Valentine's Day</span>
-                    <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-amber-200 font-medium">แตะเพื่อเปิด</span>
+                    <span id="giftBtnTitle" class="font-display font-bold text-xs sm:text-sm text-pink-200">รักษาอันดับที่ 1 เพื่อเปิด</span>
+                    <span id="giftBtnCountdown" class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-amber-200 font-medium tabular-nums">แตะเพื่อเปิด</span>
                 </button>
             </div>
         </div>
@@ -640,7 +640,7 @@
 
     <script src="codes.js?v=2"></script>
     <script src="vip-codes.js?v=2"></script>
-    <script src="gift-config.js?v=2"></script>
+    <script src="gift-config.js?v=3"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
@@ -2165,6 +2165,29 @@
             });
 
             // Gift Box Modal & Unlock Logic
+            const giftBtnTitle = document.getElementById('giftBtnTitle');
+            const giftBtnCountdown = document.getElementById('giftBtnCountdown');
+
+            function updateGiftCountdown() {
+                const cfg = window.GIFT_CONFIG || {};
+                if (giftBtnTitle && cfg.title) giftBtnTitle.textContent = cfg.title;
+                const unlockMs = new Date(cfg.unlockTimeISO || '2026-12-27T17:15:00+07:00').getTime();
+                const diffSec = Math.max(0, Math.ceil((unlockMs - Date.now()) / 1000));
+                if (diffSec > 0) {
+                    const hrs = Math.floor(diffSec / 3600);
+                    const mins = Math.floor((diffSec % 3600) / 60);
+                    const secs = diffSec % 60;
+                    const timeStr = hrs > 0
+                        ? `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+                        : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                    if (giftBtnCountdown) giftBtnCountdown.textContent = `⏳ ${timeStr}`;
+                } else {
+                    if (giftBtnCountdown) giftBtnCountdown.textContent = cfg.subtitle || 'แตะเพื่อเปิด';
+                }
+            }
+            updateGiftCountdown();
+            setInterval(updateGiftCountdown, 1000);
+
             function showGiftStatus(msg, isError) {
                 giftStatusBox.textContent = msg;
                 giftStatusBox.className = `text-xs font-medium rounded-2xl p-3 mb-2 text-center border ${
