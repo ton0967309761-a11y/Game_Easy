@@ -2228,6 +2228,12 @@
                 if (giftBtnTitle) {
                     giftBtnTitle.textContent = globalPlayUnlocked ? 'รอครั้งต่อไป' : (cfg.title || 'รักษาอันดับที่ 1 เพื่อเปิด');
                 }
+                const openGiftBtnEl = document.getElementById('openGiftBtn');
+                if (openGiftBtnEl) {
+                    openGiftBtnEl.disabled = globalPlayUnlocked;
+                    openGiftBtnEl.classList.toggle('opacity-60', globalPlayUnlocked);
+                    openGiftBtnEl.classList.toggle('cursor-not-allowed', globalPlayUnlocked);
+                }
                 const locked = isPlayButtonLocked();
                 if (playLockIcon) {
                     playLockIcon.classList.toggle('hidden', !locked);
@@ -2300,6 +2306,7 @@
             }
 
             document.getElementById('openGiftBtn').addEventListener('click', () => {
+                if (globalPlayUnlocked) return;
                 sound.playClick();
                 const cfg = window.GIFT_CONFIG || {};
                 giftTitle.textContent = cfg.title || "Happy Valentine's Day";
