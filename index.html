@@ -2300,7 +2300,7 @@
 
             function showGiftStatus(msg, isError) {
                 giftStatusBox.textContent = msg;
-                giftStatusBox.className = `text-xs font-medium rounded-2xl p-3 mb-2 text-center border ${
+                giftStatusBox.className = `text-[11px] sm:text-xs font-medium rounded-2xl px-2.5 py-3 mb-2 text-center border whitespace-nowrap overflow-x-auto ${
                     isError ? 'bg-rose-500/20 text-rose-200 border-rose-400/30' : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
                 }`;
             }
