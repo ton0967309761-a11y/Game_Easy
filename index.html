@@ -7,6 +7,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0ea5e9">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon.svg">
@@ -639,9 +642,14 @@
             </div>
         </div>
 
-    <script src="codes.js?v=2"></script>
-    <script src="vip-codes.js?v=2"></script>
-    <script src="gift-config.js?v=4"></script>
+    <script>
+        (function () {
+            var ts = Date.now();
+            ['codes.js', 'vip-codes.js', 'gift-config.js'].forEach(function (src) {
+                document.write('<script src="' + src + '?t=' + ts + '"><\/script>');
+            });
+        })();
+    </script>
         <!-- ========================================================= -->
         <!-- 11. UNLOCK PLAY MODAL (poi1743)                           -->
         <!-- ========================================================= -->
