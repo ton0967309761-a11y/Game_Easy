@@ -2300,7 +2300,7 @@
 
             function showGiftStatus(msg, isError) {
                 giftStatusBox.textContent = msg;
-                giftStatusBox.className = `text-[11px] sm:text-xs font-medium rounded-2xl px-2.5 py-3 mb-2 text-center border whitespace-nowrap overflow-x-auto ${
+                giftStatusBox.className = `text-[11px] font-medium rounded-2xl px-2 py-2.5 mb-2 text-center border ${
                     isError ? 'bg-rose-500/20 text-rose-200 border-rose-400/30' : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
                 }`;
             }
@@ -2362,7 +2362,7 @@
 
                 if (myRank < 1 || myRank > maxRank) {
                     const rankText = maxRank === 1 ? '1' : `1-${maxRank}`;
-                    showGiftStatus(`🔒 เฉพาะผู้เล่นอันดับ ${rankText} เท่านั้นที่เปิดได้! (อันดับของคุณตอนนี้: ${myRank > 0 ? '#' + myRank : 'ยังไม่มีสถิติ'})`, true);
+                    showGiftStatus(`🔒 เฉพาะผู้เล่นอันดับ ${rankText} เท่านั้นที่เปิดได้! (อันดับของคุณ: ${myRank > 0 ? '#' + myRank : 'ยังไม่มีสถิติ'})`, true);
                     return;
                 }
 
