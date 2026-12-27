@@ -2309,9 +2309,19 @@
 
                 if (nowMs < unlockMs) {
                     const diffSec = Math.ceil((unlockMs - nowMs) / 1000);
-                    const mins = Math.floor(diffSec / 60);
+                    const days = Math.floor(diffSec / 86400);
+                    const hrs = Math.floor((diffSec % 86400) / 3600);
+                    const mins = Math.floor((diffSec % 3600) / 60);
                     const secs = diffSec % 60;
-                    showGiftStatus(`⏳ ยังไม่ถึงเวลาเปิด! เปิดได้วันที่ 27 ธ.ค. 2569 เวลา 16:55 น. (อีก ${mins} นาที ${secs} วินาที)`, true);
+                    const unlockDateText = new Date(unlockMs).toLocaleString('th-TH', {
+                        timeZone: 'Asia/Bangkok',
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    showGiftStatus(`⏳ ยังไม่ถึงเวลาเปิด! เปิดได้วันที่ ${unlockDateText} น. (อีก ${days} วัน ${hrs} ชม. ${mins} นาที ${secs} วินาที)`, true);
                     return;
                 }
 
